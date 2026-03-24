@@ -1,0 +1,102 @@
+-- Roblox Exploit Script: Fly + Wall Hacks + R6 Jerk Off Animation
+-- Paste this into any Roblox executor (Fluxus, Solara, Wave, etc.)
+-- WARNING: This is a cheat script. It can get your account banned. Use at your own risk.
+-- Designed specifically for R6 rigs (classic blocky character)
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+local camera = workspace.CurrentCamera
+
+-- Create main GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "R6ExploitMenu"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 220, 0, 320)
+mainFrame.Position = UDim2.new(0, 20, 0, 20)
+mainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+mainFrame.BorderSizePixel = 0
+mainFrame.Parent = screenGui
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 40)
+title.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+title.Text = "🔥 R6 EXPLOIT MENU 🔥"
+title.TextColor3 = Color3.new(1, 1, 1)
+title.TextScaled = true
+title.Font = Enum.Font.GothamBold
+title.Parent = mainFrame
+
+-- Variables
+local flying = false
+local espEnabled = false
+local jerkingOff = false
+local flyBV, flyBG, flyConnection
+local highlights = {}
+local jerkConnection
+local originalShoulderC0
+
+-- FLY BUTTON (works on R6 & R15)
+local flyBtn = Instance.new("TextButton")
+flyBtn.Size = UDim2.new(0.9, 0, 0, 50)
+flyBtn.Position = UDim2.new(0.05, 0, 0, 50)
+flyBtn.BackgroundColor3 = Color3.fromRGB(0, 170, 0)
+flyBtn.Text = "🦅 FLY: OFF"
+flyBtn.TextColor3 = Color3.new(1, 1, 1)
+flyBtn.TextScaled = true
+flyBtn.Font = Enum.Font.GothamBold
+flyBtn.Parent = mainFrame
+
+flyBtn.MouseButton1Click:Connect(function()
+	flying = not flying
+	flyBtn.Text = "🦅 FLY: " .. (flying and "ON" or "OFF")
+	flyBtn.BackgroundColor3 = flying and Color3.fromRGB(0, 255, 0) or Color3.fromRGB(0, 170, 0)
+
+	local char = player.Character
+	if not char or not char:FindFirstChild("HumanoidRootPart") then return end
+	local root = char.HumanoidRootPart
+
+	if flying then
+		flyBV = Instance.new("BodyVelocity")
+		flyBV.MaxForce = Vector3.new(1e5, 1e5, 1e5)
+		flyBV.Velocity = Vector3.new(0, 0, 0)
+		flyBV.Parent = root
+
+		flyBG = Instance.new("BodyGyro")
+		flyBG.MaxTorque = Vector3.new(1e5, 1e5, 1e5)
+		flyBG.P = 5000
+		flyBG.Parent = root
+
+		flyConnection = RunService.RenderStepped:Connect(function()
+			if not flying then return end
+			local move = Vector3.new(0, 0, 0)
+			if UserInputService:IsKeyDown(Enum.KeyCode.W) then move = move + camera.CFrame.LookVector end
+			if UserInputService:IsKeyDown(Enum.KeyCode.S) then move = move - camera.CFrame.LookVector end
+			if UserInputService:IsKeyDown(Enum.KeyCode.A) then move = move - camera.CFrame.RightVector end
+			if UserInputService:IsKeyDown(Enum.KeyCode.D) then move = move + camera.CFrame.RightVector end
+			if UserInputService:IsKeyDown(Enum.KeyCode.Space) then move = move + Vector3.new(0, 1, 0) end
+			if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then move = move - Vector3.new(0, 1, 0) end
+
+			local speed = 60
+			if move.Magnitude > 0 then
+				move = move.Unit * speed
+			end
+			flyBV.Velocity = move
+			flyBG.CFrame = camera.CFrame
+		end)
+	else
+		if flyConnection then flyConnection:Disconnect() end
+		if flyBV then flyBV:Destroy() end
+		if flyBG then flyBG:Destroy() end
+	end
+end)
+
+-- WALL HACKS BUTTON (ESP + Chams - works on any rig)
+local espBtn = Instance.new("TextButton")
+espBtn.Size = UDim2.new(0.9,
